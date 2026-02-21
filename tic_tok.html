@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tic Tac Toe - AI</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            text-align: center;
+            font-family: Arial;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 120px);
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .cell {
+            width: 120px;
+            height: 120px;
+            background: white;
+            color: black;
+            font-size: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 15px;
+            transition: 0.3s;
+        }
+
+        .cell:hover {
+            background: #ddd;
+            transform: scale(1.05);
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #ff9800;
+            color: white;
+        }
+
+        button:hover {
+            background: #e68900;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-size: 22px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🤖 Tic Tac Toe - Play vs Computer</h1>
+
+<div class="board" id="board"></div>
+
+<h2 id="status"></h2>
+<button onclick="restartGame()">Restart Game</button>
+
+<script>
+    let board = ["", "", "", "", "", "", "", "", ""];
+    let player = "X";
+    let computer = "O";
+    let gameActive = true;
+
+    const boardElement = document.getElementById("board");
+
+    // Create board dynamically
+    for (let i = 0; i < 9; i++) {
+        let cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.addEventListener("click", () => playerMove(i));
+        boardElement.appendChild(cell);
+    }
+
+    function playerMove(index) {
+        if (!gameActive || board[index] !== "") return;
+
+        board[index] = player;
+        updateBoard();
+
+        if (checkWinner(player)) {
+            document.getElementById("status").innerText = "🎉 You Win!";
+            gameActive = false;
+            return;
+        }
+
+        if (isDraw()) {
+            document.getElementById("status").innerText = "It's a Draw!";
+            gameActive = false;
+            return;
+        }
+
+        computerMove();
+    }
+
+    function computerMove() {
+        let bestScore = -Infinity;
+        let move;
+
+        for (let i = 0; i < 9; i++) {
+            if (board[i] === "") {
+                board[i] = computer;
+                let score = minimax(board, 0, false);
+                board[i] = "";
+                if (score > bestScore) {
+                    bestScore = score;
+                    move = i;
+                }
+            }
+        }
+
+        board[move] = computer;
+        updateBoard();
+
+        if (checkWinner(computer)) {
+            document.getElementById("status").innerText = "💻 Computer Wins!";
+            gameActive = false;
+        }
+    }
+
+    function minimax(board, depth, isMaximizing) {
+        if (checkWinner(computer)) return 10 - depth;
+        if (checkWinner(player)) return depth - 10;
+        if (isDraw()) return 0;
+
+        if (isMaximizing) {
+            let bestScore = -Infinity;
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === "") {
+                    board[i] = computer;
+                    let score = minimax(board, depth + 1, false);
+                    board[i] = "";
+                    bestScore = Math.max(score, bestScore);
+                }
+            }
+            return bestScore;
+        } else {
+            let bestScore = Infinity;
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === "") {
+                    board[i] = player;
+                    let score = minimax(board, depth + 1, true);
+                    board[i] = "";
+                    bestScore = Math.min(score, bestScore);
+                }
+            }
+            return bestScore;
+        }
+    }
+
+    function updateBoard() {
+        const cells = document.getElementsByClassName("cell");
+        for (let i = 0; i < 9; i++) {
+            cells[i].innerText = board[i];
+        }
+    }
+
+    function checkWinner(p) {
+        const winPatterns = [
+            [0,1,2],[3,4,5],[6,7,8],
+            [0,3,6],[1,4,7],[2,5,8],
+            [0,4,8],[2,4,6]
+        ];
+
+        return winPatterns.some(pattern =>
+            pattern.every(index => board[index] === p)
+        );
+    }
+
+    function isDraw() {
+        return board.every(cell => cell !== "");
+    }
+
+    function restartGame() {
+        board = ["", "", "", "", "", "", "", "", ""];
+        gameActive = true;
+        document.getElementById("status").innerText = "";
+        updateBoard();
+    }
+</script>
+
+</body>
+</html>
